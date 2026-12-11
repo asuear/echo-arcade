@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101322">
+<meta name="description" content="抢金币，躲开每十秒出现的旧日分身。能坚持多久？">
+<title>别撞上昨天的我</title>
+<style>
+:root{color-scheme:dark;--bg:#101322;--panel:#161b2c;--line:#303a55;--ink:#f3f5ff;--muted:#b0bad3;--cyan:#81f7de;--pink:#ff91bf;--gold:#ffd778;font-family:system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#24213e,var(--bg) 57%);color:var(--ink);display:grid;place-items:center}button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);background:#20273c;border-radius:9px;padding:.62rem .85rem}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}
+main{width:min(100%,59rem);padding:clamp(12px,3vw,28px)}header{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}h1{font-size:clamp(1.35rem,4vw,2rem);letter-spacing:.02em;margin:.15rem 0 0}.tag{color:var(--cyan);font:700 .83rem ui-monospace,monospace;letter-spacing:.18em}.tools{display:flex;gap:6px;flex-shrink:0}.tools button{font-size:.88rem;padding:.5rem .65rem}
+.hud{background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 12px}.hud div{display:grid;gap:1px;text-align:center}.hud span{color:var(--muted);font-size:.86rem}.hud strong{font-variant-numeric:tabular-nums;font-size:1.25rem}.hud .soon{color:var(--pink)}.progress{height:3px;background:#323b55}.progress b{display:block;width:0;height:100%;background:var(--pink)}
+.board{position:relative;border:1px solid var(--line);border-top:0;overflow:hidden;border-radius:0 0 12px 12px;background:#13182a;aspect-ratio:8/5;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}.veil{position:absolute;inset:0;display:grid;align-items:center;justify-items:center;padding:8px;background:#0b1021bd}.modal{max-width:28rem;text-align:center;padding:12px 16px}.modal h2{font-size:clamp(1.35rem,4.6vw,2.65rem);margin:.15rem 0 .4rem;line-height:1.15}.modal p{color:#d0d8ed;font-size:clamp(.9rem,2.5vw,1.05rem);margin:.4rem auto .9rem;line-height:1.5}.modal .primary{background:var(--cyan);color:#0b2225;font-weight:800;padding:.65rem 1.4rem;border:0;min-width:8rem}.modal .sub{font-size:.82rem;margin-top:.65rem;margin-bottom:0}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;justify-content:space-between;color:var(--muted);font-size:.9rem;line-height:1.45;margin:.65rem 0}.legend b{color:var(--ink)}.legendDot{display:inline-block;width:.64rem;height:.64rem;border-radius:50%;margin-right:.35rem;background:var(--cyan)}.legendDot.ghost{background:var(--pink)}.pad{display:none;justify-content:center;gap:6px;margin-top:8px;touch-action:none}.pad button{width:3rem;height:2.7rem;padding:0;font-size:1.25rem;touch-action:none;user-select:none}.pad button.on{background:#3b526a}
+@media(pointer:coarse),(max-width:620px){.pad{display:flex}}@media(max-width:480px){header{align-items:center}.tag{font-size:.7rem}.hud span{font-size:.77rem}.hud strong{font-size:1.1rem}.tools button{font-size:.78rem;padding:.43rem .5rem}.legend{font-size:.8rem}.board{aspect-ratio:4/3}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">ECHO / ARCADE</div><h1>别撞上昨天的我</h1></div><div class="tools"><button id="sound" aria-pressed="false">声音：关</button><button id="pause" disabled>暂停</button></div></header>
+<section class="hud" aria-label="游戏计分"><div><span>金币</span><strong id="score">0</strong></div><div><span>本机最高</span><strong id="best">0</strong></div><div><span>分身</span><strong id="clones">0</strong></div><div><span>下个分身</span><strong id="clock">10.0 秒</strong></div></section>
+<div class="progress" aria-hidden="true"><b id="progress"></b></div>
+<div class="board" id="board">
+<canvas id="canvas" width="800" height="500" aria-label="青色是你，粉色是分身，黄色是金币"></canvas>
+<div class="veil" id="veil"><div class="modal">
+<div class="tag" id="kicker">十秒后，路线会重播</div>
+<h2 id="overlayTitle">先抢金币，再躲自己</h2>
+<p id="overlayText">每 10 秒出现一个分身，反复走你刚才的路线。碰到分身，这局结束。</p>
+<button class="primary" id="action">开始游戏</button>
+<p class="sub" id="tip">空格开始 · 方向键 / WASD 移动</p>
+</div></div>
+</div>
+<div class="legend"><span><i class="legendDot"></i>你　<i class="legendDot ghost"></i>分身　<b>◆</b> 金币</span><span>键盘移动 · 触屏拖动或用下方方向键</span></div>
+<div class="pad" aria-label="触屏方向键"><button data-dir="a" aria-label="左">←</button><button data-dir="w" aria-label="上">↑</button><button data-dir="s" aria-label="下">↓</button><button data-dir="d" aria-label="右">→</button></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),board=$('board');
+const out={score:$('score'),best:$('best'),clones:$('clones'),clock:$('clock'),progress:$('progress')};
+const HZ=60,ROUND=600,SAMPLE=2,W=800,H=500,R=11,GR=11,STEP=3.7;
+let phase='ready', player={x:400,y:250}, coin={x:585,y:205}, keys=new Set(), pad=new Map(), touch=null;
+let tick=0, roundTick=0, track=[], ghosts=[], score=0, best=0, flash=0, reason=null, toneOn=false, audio=null, last=0,acc=0,now=0, backdrop=null, reduced=false;
+try{best=Math.max(0,Number(localStorage.getItem('echo-arcade-best-v1'))||0)}catch{}
+try{reduced=matchMedia('(prefers-reduced-motion: reduce)').matches}catch{}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const ds=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+const pos=()=>({x:player.x,y:player.y});
+let lastHud='';
+function hud(){
+ const clock=(Math.ceil((ROUND-roundTick)/6)/10).toFixed(1);
+ const next=[score,best,ghosts.length,clock].join('|');
+ if(next!==lastHud){out.score.textContent=score;out.best.textContent=best;out.clones.textContent=ghosts.length;out.clock.textContent=clock+' 秒';out.clock.classList.toggle('soon',roundTick>=ROUND-90);lastHud=next}
+ out.progress.style.width=(100*roundTick/ROUND)+'%';
+}
+function beep(freq,dur=.075){
+ if(!toneOn)return;
+ try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur)}catch{}
+}
+function clearInput(){keys.clear();pad.clear();touch=null;document.querySelectorAll('.pad .on').forEach(b=>b.classList.remove('on'))}
+function start(){
+ player={x:400,y:250};coin={x:585,y:205};tick=roundTick=score=flash=0;track=[pos()];ghosts=[];reason=null;acc=0;clearInput();phase='play';
+ $('veil').hidden=true;$('pause').disabled=false;$('pause').textContent='暂停';hud();beep(380);
+}
+function sheet(k,title,desc,button,tip){
+ $('kicker').textContent=k;$('overlayTitle').textContent=title;$('overlayText').textContent=desc;$('action').textContent=button;$('tip').textContent=tip;$('veil').hidden=false;
+}
+function stop(g){
+ phase='over';reason={x:g.x,y:g.y};clearInput();$('pause').disabled=true;beep(155,.25);
+ sheet('本局结束','撞上了自己的旧路线','抢到 '+score+' 枚金币 · 坚持 '+(tick/HZ).toFixed(1)+' 秒 · 最高 '+best+' 分','再来一局','空格也能立即重开');
+}
+function pause(){
+ if(phase==='play'){phase='pause';clearInput();$('pause').textContent='继续';sheet('已暂停','旧日分身也停了','继续时，分身会从停下的位置接着走。','继续游戏','空格或 P 继续')}
+ else if(phase==='pause'){phase='play';acc=0;clearInput();$('veil').hidden=true;$('pause').textContent='暂停'}
+}
+function ghostAt(g,t){
+ const i=t/SAMPLE,a=g.path[Math.floor(i)]||g.path[0],b=g.path[Math.min(Math.ceil(i),g.path.length-1)],f=i-Math.floor(i);
+ return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+}
+function spawn(){
+ let pick=null,quality=-1;
+ for(let i=0;i<35;i++){const c={x:38+Math.random()*(W-76),y:38+Math.random()*(H-76)};let d=ds(c,player);
+ for(const g of ghosts)d=Math.min(d,ds(c,g));
+ if(d>quality){quality=d;pick=c}if(d>95**2)break;
+ }coin=pick;
+}
+function update(){
+ if(phase!=='play')return;
+ const has=k=>keys.has(k)||[...pad.values()].includes(k);
+ let dx=Number(has('d')||has('arrowright'))-Number(has('a')||has('arrowleft'));
+ let dy=Number(has('s')||has('arrowdown'))-Number(has('w')||has('arrowup'));
+ if(touch&&Math.hypot(touch.dx,touch.dy)>5){dx=touch.dx;dy=touch.dy}
+ const len=Math.hypot(dx,dy);
+ if(len){player.x=clamp(player.x+STEP*dx/len,R+5,W-R-5);player.y=clamp(player.y+STEP*dy/len,R+5,H-R-5)}
+ tick++;roundTick++;if(flash>0)flash--;
+ if(ds(player,coin)<(R+10)**2){score++;flash=15;beep(670,.12);if(score>best){best=score;try{localStorage.setItem('echo-arcade-best-v1',String(best))}catch{}}spawn()}
+ if(roundTick%SAMPLE===0)track.push(pos());
+ if(roundTick===ROUND){
+  ghosts.push({path:track,born:tick,x:track[0].x,y:track[0].y,solid:false,color:(ghosts.length%2?'#cda3ff':'#ff91bf')});
+  roundTick=0;track=[pos()];beep(230,.18);
+ }
+ for(const g of ghosts){
+  const rel=(tick-g.born)%ROUND,p=ghostAt(g,rel);g.x=p.x;g.y=p.y;
+  g.solid=rel>=42;
+  if(g.solid&&ds(player,g)<(R+GR-2)**2){stop(g);break}
+ }
+}
+function disk(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+function ring(x,y,r,stroke,width=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+function background(){
+ if(backdrop)return backdrop;
+ backdrop=document.createElement('canvas');backdrop.width=W;backdrop.height=H;const c=backdrop.getContext('2d');
+ const grd=c.createRadialGradient(400,230,20,400,240,490);grd.addColorStop(0,'#202945');grd.addColorStop(1,'#101424');c.fillStyle=grd;c.fillRect(0,0,W,H);
+ c.strokeStyle='#36445b56';c.lineWidth=1;c.beginPath();for(let x=20;x<W;x+=40){c.moveTo(x+.5,0);c.lineTo(x+.5,H)}for(let y=10;y<H;y+=40){c.moveTo(0,y+.5);c.lineTo(W,y+.5)}c.stroke();
+ for(let x=20;x<W;x+=80)for(let y=10;y<H;y+=80){c.fillStyle='#59668160';c.fillRect(x-1,y-1,3,3)}
+ return backdrop;
+}
+function render(){
+ const cw=canvas.width,ch=canvas.height;ctx.setTransform(cw/W,0,0,ch/H,0,0);ctx.drawImage(background(),0,0);
+ const pulse=reduced?0:Math.sin(now/165);
+ if(phase==='play'&&roundTick>=ROUND-84&&track.length){const p=track[0];ctx.setLineDash([4,6]);ring(p.x,p.y,23+4*pulse,'#ff91bf',2);ctx.setLineDash([]);ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffd7eb';ctx.fillText('分身即将出现',clamp(p.x,66,W-66),clamp(p.y-32,22,H-8))}
+ ctx.save();ctx.translate(coin.x,coin.y);ctx.rotate(Math.PI/4);ctx.shadowBlur=16;ctx.shadowColor='#ffd778';ctx.fillStyle='#ffd778';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#fff3bd';ctx.fillRect(-3,-3,6,6);ctx.restore();ring(coin.x,coin.y,17+pulse*2,'#ffd77855');
+ for(const g of ghosts){
+  const s=(tick-g.born)%ROUND;
+  ctx.globalAlpha=g.solid?.89:.35;
+  for(let i=5;i>0;i--){const p=ghostAt(g,Math.max(0,s-i*4));disk(p.x,p.y,GR-i,g.color+'30')}
+  disk(g.x,g.y,GR,g.color);ring(g.x,g.y,GR+4,g.color+'72',1.5);disk(g.x,g.y,3,'#291e40');ctx.globalAlpha=1;
+ }
+ if(flash>0&&!reduced)ring(player.x,player.y,15+(15-flash)*.9,'#ffd77888',2);
+ ring(player.x,player.y,R+5,'#81f7de63',2);disk(player.x,player.y,R,'#81f7de');disk(player.x,player.y,4,'#12373e');
+ if(reason)ring(reason.x,reason.y,25,'#ffbfda',3);
+ if(touch){const p=touch,b=board.getBoundingClientRect();function toX(x){return (x-b.left)*W/b.width}function toY(y){return (y-b.top)*H/b.height}
+  ring(toX(p.x),toY(p.y),42,'#81f7de66',2);const n=Math.hypot(p.dx,p.dy),s=n>32?32/n:1;disk(toX(p.x)+p.dx*s,toY(p.y)+p.dy*s,12,'#81f7de88');
+ }
+}
+function frame(t){
+ now=t;const elapsed=last?Math.min(100,t-last):0;last=t;
+ if(phase==='play'){acc+=elapsed;while(acc>=1000/HZ&&phase==='play'){acc-=1000/HZ;update()}}
+ hud();render();requestAnimationFrame(frame);
+}
+function resize(){
+ const r=board.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));render();
+}
+const hot=new Set(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d']);
+window.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(hot.has(k)){if(phase==='play'){keys.add(k);e.preventDefault()}return}
+ if(e.repeat)return;
+ if(k==='p'||k==='escape'){if(phase==='play'||phase==='pause'){e.preventDefault();pause()}return}
+ if(k===' ' && !e.target.closest?.('button')){e.preventDefault();if(phase==='pause')pause();else if(phase==='ready'||phase==='over')start()}
+});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur',()=>{if(phase==='play')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pause()});
+$('action').addEventListener('click',()=>{if(phase==='pause')pause();else start();$('action').blur()});
+$('pause').addEventListener('click',()=>{pause();$('pause').blur()});
+$('sound').addEventListener('click',()=>{toneOn=!toneOn;$('sound').textContent='声音：'+(toneOn?'开':'关');$('sound').setAttribute('aria-pressed',String(toneOn));beep(500)});
+canvas.addEventListener('pointerdown',e=>{if(phase!=='play'||touch||e.pointerType==='mouse')return;canvas.setPointerCapture(e.pointerId);touch={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}});
+canvas.addEventListener('pointermove',e=>{if(touch?.id===e.pointerId){const b=board.getBoundingClientRect();touch.dx=(e.clientX-touch.x)*W/b.width;touch.dy=(e.clientY-touch.y)*H/b.height}});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(touch?.id===e.pointerId)touch=null});
+for(const b of document.querySelectorAll('.pad button')){
+ b.addEventListener('pointerdown',e=>{if(phase!=='play')return;e.preventDefault();b.setPointerCapture(e.pointerId);pad.set(e.pointerId,b.dataset.dir);b.classList.add('on')});
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>{pad.delete(e.pointerId);if(![...pad.values()].includes(b.dataset.dir))b.classList.remove('on')});
+}
+if(window.ResizeObserver)new ResizeObserver(resize).observe(board);else window.addEventListener('resize',resize);
+hud();resize();requestAnimationFrame(frame);
+</script>
+</body></html>
