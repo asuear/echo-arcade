@@ -1,6 +1,6 @@
 # 别撞上昨天的我
 
-**[打开游戏 · 在线试玩](https://echo-arcade-suli.lsu653167.chatgpt.site)**
+**[打开游戏 · 在线试玩](https://asuear.github.io/echo-arcade/)**
 
 抢金币，躲开重走你旧路线的分身。每 10 秒多一个分身，撞上就结束。
 
