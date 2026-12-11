@@ -9,8 +9,8 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#24213e,var(--bg) 57%);color:var(--ink);display:grid;place-items:center}button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);background:#20273c;border-radius:9px;padding:.62rem .85rem}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}
 main{width:min(100%,59rem);padding:clamp(12px,3vw,28px)}header{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}h1{font-size:clamp(1.35rem,4vw,2rem);letter-spacing:.02em;margin:.15rem 0 0}.tag{color:var(--cyan);font:700 .83rem ui-monospace,monospace;letter-spacing:.18em}.tools{display:flex;gap:6px;flex-shrink:0}.tools button{font-size:.88rem;padding:.5rem .65rem}
 .hud{background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 12px}.hud div{display:grid;gap:1px;text-align:center}.hud span{color:var(--muted);font-size:.86rem}.hud strong{font-variant-numeric:tabular-nums;font-size:1.25rem}.hud .soon{color:var(--pink)}.progress{height:3px;background:#323b55}.progress b{display:block;width:0;height:100%;background:var(--pink)}
-.board{position:relative;border:1px solid var(--line);border-top:0;overflow:hidden;border-radius:0 0 12px 12px;background:#13182a;aspect-ratio:8/5;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}.veil{position:absolute;inset:0;display:grid;align-items:center;justify-items:center;padding:8px;background:#0b1021bd}.modal{max-width:28rem;text-align:center;padding:12px 16px}.modal h2{font-size:clamp(1.35rem,4.6vw,2.65rem);margin:.15rem 0 .4rem;line-height:1.15}.modal p{color:#d0d8ed;font-size:clamp(.9rem,2.5vw,1.05rem);margin:.4rem auto .9rem;line-height:1.5}.modal .primary{background:var(--cyan);color:#0b2225;font-weight:800;padding:.65rem 1.4rem;border:0;min-width:8rem}.modal .sub{font-size:.82rem;margin-top:.65rem;margin-bottom:0}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;justify-content:space-between;color:var(--muted);font-size:.9rem;line-height:1.45;margin:.65rem 0}.legend b{color:var(--ink)}.legendDot{display:inline-block;width:.64rem;height:.64rem;border-radius:50%;margin-right:.35rem;background:var(--cyan)}.legendDot.ghost{background:var(--pink)}.pad{display:none;justify-content:center;gap:6px;margin-top:8px;touch-action:none}.pad button{width:3rem;height:2.7rem;padding:0;font-size:1.25rem;touch-action:none;user-select:none}.pad button.on{background:#3b526a}
-@media(pointer:coarse),(max-width:620px){.pad{display:flex}}@media(max-width:480px){header{align-items:center}.tag{font-size:.7rem}.hud span{font-size:.77rem}.hud strong{font-size:1.1rem}.tools button{font-size:.78rem;padding:.43rem .5rem}.legend{font-size:.8rem}.board{aspect-ratio:4/3}}
+.board{position:relative;border:1px solid var(--line);border-top:0;overflow:hidden;border-radius:0 0 12px 12px;background:#13182a;aspect-ratio:8/5;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}.veil{position:absolute;inset:0;display:grid;align-items:center;justify-items:center;padding:8px;background:#0b1021bd}.modal{max-width:28rem;text-align:center;padding:12px 16px}.modal h2{font-size:clamp(1.35rem,4.6vw,2.65rem);margin:.15rem 0 .4rem;line-height:1.15}.modal p{color:#d0d8ed;font-size:clamp(.9rem,2.5vw,1.05rem);margin:.4rem auto .9rem;line-height:1.5}.modal .primary{background:var(--cyan);color:#0b2225;font-weight:800;padding:.65rem 1.4rem;border:0;min-width:8rem}.modal .sub{font-size:.82rem;margin-top:.65rem;margin-bottom:0}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;justify-content:space-between;color:var(--muted);font-size:.9rem;line-height:1.45;margin:.65rem 0}.legend b{color:var(--ink)}.legendDot{display:inline-block;width:.64rem;height:.64rem;border-radius:50%;margin-right:.35rem;background:var(--cyan)}.legendDot.ghost{background:var(--pink)}.pad{display:none;justify-content:center;gap:6px;margin-top:8px;touch-action:none}.pad button{width:3rem;height:2.7rem;padding:0;font-size:1.25rem;touch-action:none;user-select:none}.pad button.on{background:#3b526a}.pad button:focus-visible{outline-offset:1px}.legendDot.coin{background:var(--gold);border-radius:2px;transform:rotate(45deg)}
+@media(pointer:coarse),(max-width:620px){.pad{display:flex;gap:9px}.pad button{width:clamp(44px,15vw,62px);height:48px}}@media(max-width:480px){header{align-items:center}.tag{font-size:.7rem}.hud span{font-size:.77rem}.hud strong{font-size:1.1rem}.tools button{font-size:.78rem;padding:.43rem .5rem}.legend{font-size:.8rem}.board{aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -24,12 +24,12 @@ main{width:min(100%,59rem);padding:clamp(12px,3vw,28px)}header{display:flex;just
 <div class="veil" id="veil"><div class="modal">
 <div class="tag" id="kicker">十秒后，路线会重播</div>
 <h2 id="overlayTitle">先抢金币，再躲自己</h2>
-<p id="overlayText">每 10 秒出现一个分身，反复走你刚才的路线。碰到分身，这局结束。</p>
+<p id="overlayText">每 10 秒出现一个分身，重走你的路线。粉色虚线预告它从哪里来，碰到实心分身就结束。</p>
 <button class="primary" id="action">开始游戏</button>
 <p class="sub" id="tip">空格开始 · 方向键 / WASD 移动</p>
 </div></div>
 </div>
-<div class="legend"><span><i class="legendDot"></i>你　<i class="legendDot ghost"></i>分身　<b>◆</b> 金币</span><span>键盘移动 · 触屏拖动或用下方方向键</span></div>
+<div class="legend"><span><i class="legendDot"></i>你　<i class="legendDot ghost"></i>分身　<i class="legendDot coin"></i>金币</span><span>粉色虚线提示分身路线 · 手机按住棋盘拖动</span></div>
 <div class="pad" aria-label="触屏方向键"><button data-dir="a" aria-label="左">←</button><button data-dir="w" aria-label="上">↑</button><button data-dir="s" aria-label="下">↓</button><button data-dir="d" aria-label="右">→</button></div>
 </main>
 <script>
@@ -37,7 +37,7 @@ main{width:min(100%,59rem);padding:clamp(12px,3vw,28px)}header{display:flex;just
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),board=$('board');
 const out={score:$('score'),best:$('best'),clones:$('clones'),clock:$('clock'),progress:$('progress')};
-const HZ=60,ROUND=600,SAMPLE=2,W=800,H=500,R=11,GR=11,STEP=3.7;
+const HZ=60,ROUND=600,SAMPLE=2,W=800,H=500,R=11,GR=11,STEP=3.7,WARNING=120,FADE=42;
 let phase='ready', player={x:400,y:250}, coin={x:585,y:205}, keys=new Set(), pad=new Map(), touch=null;
 let tick=0, roundTick=0, track=[], ghosts=[], score=0, best=0, flash=0, reason=null, toneOn=false, audio=null, last=0,acc=0,now=0, backdrop=null, reduced=false;
 try{best=Math.max(0,Number(localStorage.getItem('echo-arcade-best-v1'))||0)}catch{}
@@ -85,12 +85,17 @@ function spawn(){
 }
 function update(){
  if(phase!=='play')return;
- const has=k=>keys.has(k)||[...pad.values()].includes(k);
+ const held=pad.size?new Set(pad.values()):null;
+ const has=k=>keys.has(k)||held?.has(k)||false;
  let dx=Number(has('d')||has('arrowright'))-Number(has('a')||has('arrowleft'));
  let dy=Number(has('s')||has('arrowdown'))-Number(has('w')||has('arrowup'));
- if(touch&&Math.hypot(touch.dx,touch.dy)>5){dx=touch.dx;dy=touch.dy}
+ let speed=STEP;
+ if(touch){
+  const magnitude=Math.hypot(touch.dx,touch.dy);
+  if(magnitude>7){dx=touch.dx*touch.sx;dy=touch.dy*touch.sy;speed*=clamp((magnitude-7)/28,.18,1)}
+ }
  const len=Math.hypot(dx,dy);
- if(len){player.x=clamp(player.x+STEP*dx/len,R+5,W-R-5);player.y=clamp(player.y+STEP*dy/len,R+5,H-R-5)}
+ if(len){player.x=clamp(player.x+speed*dx/len,R+5,W-R-5);player.y=clamp(player.y+speed*dy/len,R+5,H-R-5)}
  tick++;roundTick++;if(flash>0)flash--;
  if(ds(player,coin)<(R+10)**2){score++;flash=15;beep(670,.12);if(score>best){best=score;try{localStorage.setItem('echo-arcade-best-v1',String(best))}catch{}}spawn()}
  if(roundTick%SAMPLE===0)track.push(pos());
@@ -100,7 +105,7 @@ function update(){
  }
  for(const g of ghosts){
   const rel=(tick-g.born)%ROUND,p=ghostAt(g,rel);g.x=p.x;g.y=p.y;
-  g.solid=rel>=42;
+  g.solid=rel>=FADE;
   if(g.solid&&ds(player,g)<(R+GR-2)**2){stop(g);break}
  }
 }
@@ -117,19 +122,31 @@ function background(){
 function render(){
  const cw=canvas.width,ch=canvas.height;ctx.setTransform(cw/W,0,0,ch/H,0,0);ctx.drawImage(background(),0,0);
  const pulse=reduced?0:Math.sin(now/165);
- if(phase==='play'&&roundTick>=ROUND-84&&track.length){const p=track[0];ctx.setLineDash([4,6]);ring(p.x,p.y,23+4*pulse,'#ff91bf',2);ctx.setLineDash([]);ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffd7eb';ctx.fillText('分身即将出现',clamp(p.x,66,W-66),clamp(p.y-32,22,H-8))}
+ if((phase==='play'||phase==='pause')&&roundTick>=ROUND-WARNING&&track.length){
+  const p=track[0],remaining=Math.ceil((ROUND-roundTick)/HZ);
+  ctx.save();ctx.setLineDash([6,7]);ctx.lineWidth=3;ctx.strokeStyle='#ff91bf90';ctx.beginPath();ctx.moveTo(p.x,p.y);
+  for(const q of track.slice(1,Math.min(37,track.length)))ctx.lineTo(q.x,q.y);
+  ctx.stroke();ring(p.x,p.y,22+3*pulse,'#ff91bf',2);ctx.setLineDash([]);
+  const label='分身 '+remaining+' 秒后出现',x=clamp(p.x,85,W-85),y=p.y>47?p.y-32:p.y+39;
+  ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.strokeStyle='#101322';ctx.lineWidth=5;ctx.strokeText(label,x,y);ctx.fillStyle='#ffd7eb';ctx.fillText(label,x,y);ctx.restore();
+ }
  ctx.save();ctx.translate(coin.x,coin.y);ctx.rotate(Math.PI/4);ctx.shadowBlur=16;ctx.shadowColor='#ffd778';ctx.fillStyle='#ffd778';ctx.fillRect(-7,-7,14,14);ctx.fillStyle='#fff3bd';ctx.fillRect(-3,-3,6,6);ctx.restore();ring(coin.x,coin.y,17+pulse*2,'#ffd77855');
  for(const g of ghosts){
   const s=(tick-g.born)%ROUND;
   ctx.globalAlpha=g.solid?.89:.35;
   for(let i=5;i>0;i--){const p=ghostAt(g,Math.max(0,s-i*4));disk(p.x,p.y,GR-i,g.color+'30')}
-  disk(g.x,g.y,GR,g.color);ring(g.x,g.y,GR+4,g.color+'72',1.5);disk(g.x,g.y,3,'#291e40');ctx.globalAlpha=1;
+  if(g.solid){disk(g.x,g.y,GR,g.color);ring(g.x,g.y,GR+4,g.color+'72',1.5);disk(g.x,g.y,3,'#291e40')}
+  else ring(g.x,g.y,GR+3,g.color,3);
+  ctx.globalAlpha=1;
  }
  if(flash>0&&!reduced)ring(player.x,player.y,15+(15-flash)*.9,'#ffd77888',2);
  ring(player.x,player.y,R+5,'#81f7de63',2);disk(player.x,player.y,R,'#81f7de');disk(player.x,player.y,4,'#12373e');
  if(reason)ring(reason.x,reason.y,25,'#ffbfda',3);
- if(touch){const p=touch,b=board.getBoundingClientRect();function toX(x){return (x-b.left)*W/b.width}function toY(y){return (y-b.top)*H/b.height}
-  ring(toX(p.x),toY(p.y),42,'#81f7de66',2);const n=Math.hypot(p.dx,p.dy),s=n>32?32/n:1;disk(toX(p.x)+p.dx*s,toY(p.y)+p.dy*s,12,'#81f7de88');
+ if(touch){
+  const p=touch,n=Math.hypot(p.dx,p.dy),scale=n>31?31/n:1;
+  ctx.save();ctx.translate(p.worldX,p.worldY);ctx.scale(p.sx,p.sy);
+  disk(0,0,42,'#10132276');ring(0,0,42,'#81f7de90',2);
+  disk(p.dx*scale,p.dy*scale,13,'#81f7dec0');ctx.restore();
  }
 }
 function frame(t){
@@ -139,7 +156,7 @@ function frame(t){
 }
 function resize(){
  const r=board.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2);
- canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));render();
+ canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));touch=null;render();
 }
 const hot=new Set(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d']);
 window.addEventListener('keydown',e=>{
@@ -155,8 +172,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='p
 $('action').addEventListener('click',()=>{if(phase==='pause')pause();else start();$('action').blur()});
 $('pause').addEventListener('click',()=>{pause();$('pause').blur()});
 $('sound').addEventListener('click',()=>{toneOn=!toneOn;$('sound').textContent='声音：'+(toneOn?'开':'关');$('sound').setAttribute('aria-pressed',String(toneOn));beep(500)});
-canvas.addEventListener('pointerdown',e=>{if(phase!=='play'||touch||e.pointerType==='mouse')return;canvas.setPointerCapture(e.pointerId);touch={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}});
-canvas.addEventListener('pointermove',e=>{if(touch?.id===e.pointerId){const b=board.getBoundingClientRect();touch.dx=(e.clientX-touch.x)*W/b.width;touch.dy=(e.clientY-touch.y)*H/b.height}});
+canvas.addEventListener('pointerdown',e=>{
+ if(phase!=='play'||touch||e.pointerType==='mouse')return;
+ const b=canvas.getBoundingClientRect(),sx=W/Math.max(1,b.width),sy=H/Math.max(1,b.height);
+ canvas.setPointerCapture(e.pointerId);
+ touch={id:e.pointerId,x:e.clientX,y:e.clientY,worldX:(e.clientX-b.left)*sx,worldY:(e.clientY-b.top)*sy,dx:0,dy:0,sx,sy};
+});
+canvas.addEventListener('pointermove',e=>{
+ if(touch?.id===e.pointerId){touch.dx=e.clientX-touch.x;touch.dy=e.clientY-touch.y}
+});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(touch?.id===e.pointerId)touch=null});
 for(const b of document.querySelectorAll('.pad button')){
  b.addEventListener('pointerdown',e=>{if(phase!=='play')return;e.preventDefault();b.setPointerCapture(e.pointerId);pad.set(e.pointerId,b.dataset.dir);b.classList.add('on')});
